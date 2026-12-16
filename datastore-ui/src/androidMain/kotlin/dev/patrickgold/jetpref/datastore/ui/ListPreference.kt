@@ -26,11 +26,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -295,6 +300,14 @@ fun <V : Any> ListPreference(
                         checked = switchPrefValue.value,
                         onCheckedChange = null,
                         enabled = LocalIsPrefEnabled.current,
+                        thumbContent = {
+                            Icon(
+                                imageVector = if (switchPrefValue.value)
+                                Icons.Filled.Check else Icons.Filled.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                        }
                     )
                 }
             }
@@ -340,6 +353,14 @@ fun <V : Any> ListPreference(
                         checked = tmpSwitchPrefValue,
                         onCheckedChange = { setTmpSwitchPrefValue(it) },
                         enabled = true,
+                        thumbContent = {
+                            Icon(
+                                imageVector = if (tmpSwitchPrefValue)
+                                Icons.Filled.Check else Icons.Filled.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                        }
                     )
                 }
             },
