@@ -9,6 +9,12 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xname-based-destructuring=complete",
+        )
+    }
+
     android {
         namespace = "dev.patrickgold.jetpref.datastore.ui"
         compileSdk = providers.gradleProperty("projectCompileSdk").map { it.toInt() }.get()

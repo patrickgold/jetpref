@@ -249,8 +249,8 @@ fun <V : Any> ListPreference(
     val scope = rememberCoroutineScope()
     val listPrefValue by listPref.collectAsState()
     val switchPrefValue = switchPref?.collectAsState() // can't use delegate because nullable
-    val (tmpListPrefValue, setTmpListPrefValue) = remember { mutableStateOf(listPref.get()) }
-    val (tmpSwitchPrefValue, setTmpSwitchPrefValue) = remember { mutableStateOf(false) }
+    val [tmpListPrefValue, setTmpListPrefValue] = remember { mutableStateOf(listPref.get()) }
+    val [tmpSwitchPrefValue, setTmpSwitchPrefValue] = remember { mutableStateOf(false) }
     var isDialogOpen by remember { mutableStateOf(false) }
 
     Preference(

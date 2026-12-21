@@ -128,9 +128,11 @@ fun ColorPickerPreference(
         val defaultColor = Color(pref.default.safeValue())
         val color = Color(dialogValue)
         val presetColors = remember {
-            defaultColors.apply {
+            defaultColors.let { colors ->
                 if (defaultValueLabel == null) {
-                    plus(defaultColor)
+                    colors.plus(defaultColor)
+                } else {
+                    colors
                 }
             }
         }
@@ -340,11 +342,7 @@ fun Color.safeValue(): Int {
  * @since 0.2.0
  */
 fun Color.isMaterialYou(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        with(context) {
-            this@isMaterialYou == Color(resources.getColor(android.R.color.system_accent1_500, theme))
-        }
-    } else {
-        false
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && with(context) {
+        this@isMaterialYou == Color(resources.getColor(android.R.color.system_accent1_500, theme))
     }
 }

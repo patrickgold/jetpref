@@ -9,6 +9,12 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xname-based-destructuring=complete",
+        )
+    }
+
     jvm {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
