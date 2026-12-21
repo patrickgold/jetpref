@@ -30,14 +30,14 @@ enum class ColorRepresentation(val regex: Regex) {
     fun formatColor(color: Color, withAlpha: Boolean): String {
         return when (this) {
             HEX -> {
-                val (r, g, b, a) = color.toRgb()
+                val [r, g, b, a] = color.toRgb()
                 val components = if (withAlpha) listOf(r, g, b, (a * 255).roundToInt()) else listOf(r, g, b)
                 "#" + components.joinToString("") {
                     String.format(Locale.ROOT, "%02x", it)
                 }
             }
             RGB -> {
-                val (r, g, b, a) = color.toRgb()
+                val [r, g, b, a] = color.toRgb()
                 if (withAlpha) {
                     val alphaStr = String.format(Locale.ROOT, "%.2f", a).trimEnd('0').trimEnd('.')
                     "rgba($r, $g, $b, $alphaStr)"
@@ -46,7 +46,7 @@ enum class ColorRepresentation(val regex: Regex) {
                 }
             }
             HSV -> {
-                val (h, s, v, a) = color.toHsv()
+                val [h, s, v, a] = color.toHsv()
                 val hsv = listOf(h.roundToInt(), (s * 100).roundToInt(), (v * 100).roundToInt()).joinToString(", ")
                 if (withAlpha) {
                     val alphaStr = String.format(Locale.ROOT, "%.2f", a).trimEnd('0').trimEnd('.')

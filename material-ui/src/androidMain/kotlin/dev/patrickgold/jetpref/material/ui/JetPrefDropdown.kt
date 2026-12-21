@@ -18,7 +18,7 @@ package dev.patrickgold.jetpref.material.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -52,7 +52,6 @@ import androidx.compose.ui.graphics.Shape
  *
  * @since 0.2.0
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T : Any> JetPrefDropdown(
     options: List<T>,
@@ -125,7 +124,6 @@ object JetPrefDropdownMenuDefaults {
      *
      * @since 0.2.0
      */
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun filled(
         shape: Shape = TextFieldDefaults.shape,
@@ -138,7 +136,6 @@ object JetPrefDropdownMenuDefaults {
      *
      * @since 0.2.0
      */
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun outlined(
         shape: Shape = TextFieldDefaults.shape,
