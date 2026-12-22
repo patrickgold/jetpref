@@ -17,9 +17,6 @@
 package dev.patrickgold.jetpref.datastore.ui
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.Switch
@@ -73,8 +70,6 @@ fun SwitchPreference(
 ) {
     val scope = rememberCoroutineScope()
     val prefValue by pref.collectAsState()
-    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
-    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
 
     Preference(
         onClick = {
@@ -102,12 +97,17 @@ fun SwitchPreference(
                 onCheckedChange = null,
                 enabled = LocalIsPrefEnabled.current,
                 thumbContent = {
-                    Icon(
-                        imageVector = if (prefValue) checkedIcon else uncheckedIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
-                },
+                   val icon =
+                    if (prefValue) switchCheckedIcon
+                    else switchUncheckedIcon
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                            )
+                    }
+                }
             )
         },
         enabledIf = enabledIf,
