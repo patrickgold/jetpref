@@ -79,7 +79,7 @@ data class SwitchPrefIcons(
 
 /**
  * Composition local for customizable switch thumb icons.
- * If not provided, defaults to check/cross icons.
+ * If not provided, no icon is shown.
  *
  * @since 0.6.0
  */
