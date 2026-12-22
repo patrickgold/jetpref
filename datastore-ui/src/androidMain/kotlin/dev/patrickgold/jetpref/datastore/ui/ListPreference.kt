@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -290,9 +287,6 @@ fun <V : Any> ListPreference(
     val (tmpSwitchPrefValue, setTmpSwitchPrefValue) = remember { mutableStateOf(false) }
     var isDialogOpen by remember { mutableStateOf(false) }
 
-    val checkedIcon = switchCheckedIcon ?: Icons.Filled.Check
-    val uncheckedIcon = switchUncheckedIcon ?: Icons.Filled.Close
-
     Preference(
         modifier = modifier,
         shapes = shapes,
@@ -340,17 +334,17 @@ fun <V : Any> ListPreference(
                         onCheckedChange = null,
                         enabled = LocalIsPrefEnabled.current,
                         thumbContent = {
-                            Icon(
-                                imageVector =
-                                    if (switchPrefValue.value) {
-                                        checkedIcon
-                                    } else {
-                                        uncheckedIcon
-                                    },
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
-                            )
-                        },
+                            val icon =
+                            if (switchPrefValue.value) switchCheckedIcon
+                            else switchUncheckedIcon
+                            if (icon != null) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                            }
+                        }
                     )
                 }
             }
@@ -397,17 +391,17 @@ fun <V : Any> ListPreference(
                         onCheckedChange = { setTmpSwitchPrefValue(it) },
                         enabled = true,
                         thumbContent = {
-                            Icon(
-                                imageVector =
-                                    if (tmpSwitchPrefValue) {
-                                        checkedIcon
-                                    } else {
-                                        uncheckedIcon
-                                    },
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
-                            )
-                        },
+                            val icon =
+                            if (tmpSwitchPrefValue) switchCheckedIcon
+                            else switchUncheckedIcon
+                            if (icon != null) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                            }
+                        }
                     )
                 }
             },
