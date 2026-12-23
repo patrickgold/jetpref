@@ -39,7 +39,8 @@ import dev.patrickgold.jetpref.datastore.runtime.DataStore
 @Target(AnnotationTarget.TYPE)
 annotation class PreferenceUiScopeDsl
 
-typealias PreferenceUiContent<T> = @Composable @PreferenceUiScopeDsl PreferenceUiScope<T>.() -> Unit
+typealias PreferenceUiContent<T> =
+    @Composable @PreferenceUiScopeDsl PreferenceUiScope<T>.() -> Unit
 
 /**
  * Composition local for the global setting if all sub-preference composables should reserve an icon space.
@@ -62,6 +63,28 @@ val LocalIsPrefEnabled = staticCompositionLocalOf { true }
  * @since 0.2.0
  */
 val LocalIsPrefVisible = staticCompositionLocalOf { true }
+
+/**
+ * Holds the icons to use for switch preference thumbs.
+ *
+ * @property checked The icon shown when the switch is on.
+ * @property unchecked The icon shown when the switch is off.
+ *
+ * @since 0.6.0
+ */
+data class SwitchPrefIcons(
+    val checked: ImageVector? = null,
+    val unchecked: ImageVector? = null,
+)
+
+/**
+ * Composition local for customizable switch thumb icons.
+ * If not provided, no icon is shown.
+ *
+ * @since 0.6.0
+ */
+val LocalSwitchPrefIcons =
+    staticCompositionLocalOf { SwitchPrefIcons() }
 
 /**
  * Preference UI scope which allows access to the current datastore model.
@@ -109,10 +132,11 @@ fun <T : PreferenceModel> PreferenceLayout(
     ) {
         Column(modifier = modifier) {
             val prefModel by dataStore
-            val preferenceScope = PreferenceUiScope(
-                prefs = prefModel,
-                columnScope = this,
-            )
+            val preferenceScope =
+                PreferenceUiScope(
+                    prefs = prefModel,
+                    columnScope = this,
+                )
             content(preferenceScope)
         }
     }
@@ -185,10 +209,11 @@ fun <T : PreferenceModel> PreferenceUiScope<T>.PreferenceGroup(
 ) {
     if (LocalIsPrefVisible.current && visibleIf(PreferenceDataEvaluatorScope)) {
         Column(modifier = modifier) {
-            val preferenceScope = PreferenceUiScope(
-                prefs = this@PreferenceGroup.prefs,
-                columnScope = this@Column,
-            )
+            val preferenceScope =
+                PreferenceUiScope(
+                    prefs = this@PreferenceGroup.prefs,
+                    columnScope = this@Column,
+                )
             CompositionLocalProvider(
                 LocalIconSpaceReserved provides iconSpaceReserved,
                 LocalIsPrefEnabled provides enabledIf(PreferenceDataEvaluatorScope),
@@ -196,13 +221,15 @@ fun <T : PreferenceModel> PreferenceUiScope<T>.PreferenceGroup(
             ) {
                 ListItem(
                     leadingContent = maybeJetIcon(imageVector = icon, iconSpaceReserved = iconSpaceReserved),
-                    headlineContent = { Text(
-                        text = title,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    ) },
+                    headlineContent = {
+                        Text(
+                            text = title,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                 )
                 content(preferenceScope)
             }

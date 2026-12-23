@@ -17,8 +17,10 @@
 package dev.patrickgold.jetpref.datastore.ui
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,6 +63,8 @@ fun SwitchPreference(
     summary: String? = null,
     summaryOn: String? = null,
     summaryOff: String? = null,
+    switchCheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.checked,
+    switchUncheckedIcon: ImageVector? = LocalSwitchPrefIcons.current.unchecked,
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
 ) {
@@ -69,27 +73,41 @@ fun SwitchPreference(
 
     Preference(
         onClick = {
-            scope.launch {
-                pref.set(!prefValue)
-            }
+            scope.launch { pref.set(!prefValue) }
         },
         modifier = modifier,
         shapes = shapes,
         icon = icon,
         iconSpaceReserved = iconSpaceReserved,
         title = title,
-        summary = when {
-            prefValue && summaryOn != null -> summaryOn
-            !prefValue && summaryOff != null -> summaryOff
-            summary != null -> summary
-            else -> null
-        },
+        summary =
+            when {
+                prefValue && summaryOn != null -> summaryOn
+                !prefValue && summaryOff != null -> summaryOff
+                summary != null -> summary
+                else -> null
+            },
         trailing = {
             Switch(
-                modifier = Modifier.size(LocalViewConfiguration.current.minimumTouchTargetSize),
+                modifier =
+                    Modifier.size(
+                        LocalViewConfiguration.current.minimumTouchTargetSize,
+                    ),
                 checked = prefValue,
                 onCheckedChange = null,
                 enabled = LocalIsPrefEnabled.current,
+                thumbContent = {
+                   val icon =
+                    if (prefValue) switchCheckedIcon
+                    else switchUncheckedIcon
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                            )
+                    }
+                }
             )
         },
         enabledIf = enabledIf,

@@ -26,11 +26,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -159,7 +161,17 @@ private class ListPreferenceEntriesScopeImpl<V : Any> : ListPreferenceEntriesSco
         description: String,
         showDescriptionOnlyIfSelected: Boolean,
     ) {
-        entries.add(ListPreferenceEntry(key, label, { Text(it) }, description, { Text(it, style = MaterialTheme.typography.bodyMedium) }, showDescriptionOnlyIfSelected))
+        entries
+            .add(
+                ListPreferenceEntry(
+                    key,
+                    label,
+                    { Text(it) },
+                    description,
+                    { Text(it, style = MaterialTheme.typography.bodyMedium) },
+                    showDescriptionOnlyIfSelected,
+                ),
+            )
     }
 
     override fun entry(
@@ -169,7 +181,17 @@ private class ListPreferenceEntriesScopeImpl<V : Any> : ListPreferenceEntriesSco
         descriptionComposer: @Composable (String) -> Unit,
         showDescriptionOnlyIfSelected: Boolean,
     ) {
-        entries.add(ListPreferenceEntry(key, label, { Text(it) }, description, descriptionComposer, showDescriptionOnlyIfSelected))
+        entries
+            .add(
+                ListPreferenceEntry(
+                    key,
+                    label,
+                    { Text(it) },
+                    description,
+                    descriptionComposer,
+                    showDescriptionOnlyIfSelected,
+                ),
+            )
     }
 
     override fun entry(
@@ -180,12 +202,20 @@ private class ListPreferenceEntriesScopeImpl<V : Any> : ListPreferenceEntriesSco
         descriptionComposer: @Composable (String) -> Unit,
         showDescriptionOnlyIfSelected: Boolean,
     ) {
-        entries.add(ListPreferenceEntry(key, label, labelComposer, description, descriptionComposer, showDescriptionOnlyIfSelected))
+        entries
+            .add(
+                ListPreferenceEntry(
+                    key,
+                    label,
+                    labelComposer,
+                    description,
+                    descriptionComposer,
+                    showDescriptionOnlyIfSelected,
+                ),
+            )
     }
 
-    fun build(): List<ListPreferenceEntry<V>> {
-        return entries.toList()
-    }
+    fun build(): List<ListPreferenceEntry<V>> = entries.toList()
 }
 
 /**
@@ -242,6 +272,10 @@ fun <V : Any> ListPreference(
     title: String,
     summarySwitchDisabled: String? = null,
     dialogStrings: DialogPrefStrings = LocalDefaultDialogPrefStrings.current,
+    switchCheckedIcon: ImageVector? =
+        LocalSwitchPrefIcons.current.checked,
+    switchUncheckedIcon: ImageVector? =
+        LocalSwitchPrefIcons.current.unchecked,
     enabledIf: PreferenceDataEvaluator = { true },
     visibleIf: PreferenceDataEvaluator = { true },
     entries: List<ListPreferenceEntry<V>>,
@@ -259,35 +293,39 @@ fun <V : Any> ListPreference(
         icon = icon,
         iconSpaceReserved = iconSpaceReserved,
         title = title,
-        summary = if (switchPrefValue?.value == true || switchPrefValue == null) {
-            entries.find {
-                it.key == listPrefValue
-            }?.label ?: "!! invalid !!"
-        } else { summarySwitchDisabled },
+        summary =
+            if (switchPrefValue?.value == true || switchPrefValue == null) {
+                entries
+                    .find {
+                        it.key == listPrefValue
+                    }?.label ?: "!! invalid !!"
+            } else {
+                summarySwitchDisabled
+            },
         trailing = {
             if (switchPrefValue != null) {
                 val dividerColor = MaterialTheme.colorScheme.outlineVariant
                 Box(
-                    modifier = Modifier
-                        .size(LocalViewConfiguration.current.minimumTouchTargetSize + DpSize(8.dp, 0.dp))
-                        .toggleable(
-                            value = switchPrefValue.value,
-                            enabled = LocalIsPrefEnabled.current,
-                            role = Role.Switch,
-                            onValueChange = {
-                                scope.launch {
-                                    switchPref.set(it)
-                                }
+                    modifier =
+                        Modifier
+                            .size(LocalViewConfiguration.current.minimumTouchTargetSize + DpSize(8.dp, 0.dp))
+                            .toggleable(
+                                value = switchPrefValue.value,
+                                enabled = LocalIsPrefEnabled.current,
+                                role = Role.Switch,
+                                onValueChange = {
+                                    scope.launch {
+                                        switchPref.set(it)
+                                    }
+                                },
+                            ).drawBehind {
+                                drawLine(
+                                    color = dividerColor,
+                                    start = Offset(0f, size.height * 0.1f),
+                                    end = Offset(0f, size.height * 0.9f),
+                                    strokeWidth = 2f,
+                                )
                             },
-                        )
-                        .drawBehind {
-                            drawLine(
-                                color = dividerColor,
-                                start = Offset(0f, size.height * 0.1f),
-                                end = Offset(0f, size.height * 0.9f),
-                                strokeWidth = 2f
-                            )
-                        },
                     contentAlignment = Alignment.Center,
                 ) {
                     Switch(
@@ -295,6 +333,18 @@ fun <V : Any> ListPreference(
                         checked = switchPrefValue.value,
                         onCheckedChange = null,
                         enabled = LocalIsPrefEnabled.current,
+                        thumbContent = {
+                            val icon =
+                            if (switchPrefValue.value) switchCheckedIcon
+                            else switchUncheckedIcon
+                            if (icon != null) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                            }
+                        }
                     )
                 }
             }
@@ -340,53 +390,68 @@ fun <V : Any> ListPreference(
                         checked = tmpSwitchPrefValue,
                         onCheckedChange = { setTmpSwitchPrefValue(it) },
                         enabled = true,
+                        thumbContent = {
+                            val icon =
+                            if (tmpSwitchPrefValue) switchCheckedIcon
+                            else switchUncheckedIcon
+                            if (icon != null) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                            }
+                        }
                     )
                 }
             },
-            titlePadding = remember(switchPrefValue) {
-                if (switchPrefValue != null) {
-                    JetPrefAlertDialogDefaults.TitlePadding.copy(top = 16.dp)
-                } else {
-                    JetPrefAlertDialogDefaults.TitlePadding
-                }
-            },
+            titlePadding =
+                remember(switchPrefValue) {
+                    if (switchPrefValue != null) {
+                        JetPrefAlertDialogDefaults.TitlePadding.copy(top = 16.dp)
+                    } else {
+                        JetPrefAlertDialogDefaults.TitlePadding
+                    }
+                },
             contentPadding = PaddingValues(horizontal = 8.dp),
         ) {
             Column {
-                val alpha = when {
-                    switchPrefValue == null -> 1f
-                    tmpSwitchPrefValue -> 1f
-                    else -> 0.38f
-                }
+                val alpha =
+                    when {
+                        switchPrefValue == null -> 1f
+                        tmpSwitchPrefValue -> 1f
+                        else -> 0.38f
+                    }
                 for (entry in entries) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = entry.key == tmpListPrefValue,
-                                enabled = switchPrefValue == null || tmpSwitchPrefValue,
-                                onClick = {
-                                    setTmpListPrefValue(entry.key)
-                                }
-                            )
-                            .padding(
-                                horizontal = 16.dp,
-                                vertical = 8.dp,
-                            )
-                            .alpha(alpha)
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = entry.key == tmpListPrefValue,
+                                    enabled = switchPrefValue == null || tmpSwitchPrefValue,
+                                    onClick = {
+                                        setTmpListPrefValue(entry.key)
+                                    },
+                                ).padding(
+                                    horizontal = 16.dp,
+                                    vertical = 8.dp,
+                                ).alpha(alpha),
                     ) {
                         RadioButton(
                             selected = entry.key == tmpListPrefValue,
                             onClick = null,
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = MaterialTheme.colorScheme.primary,
-                            ),
+                            colors =
+                                RadioButtonDefaults.colors(
+                                    selectedColor = MaterialTheme.colorScheme.primary,
+                                ),
                             modifier = Modifier.padding(end = 12.dp),
                         )
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.CenterVertically),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.CenterVertically),
                         ) {
                             entry.labelComposer(entry.label)
                             if (entry.showDescriptionOnlyIfSelected) {
