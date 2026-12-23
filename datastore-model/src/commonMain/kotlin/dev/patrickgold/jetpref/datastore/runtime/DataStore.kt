@@ -85,7 +85,7 @@ class DataStore<T : PreferenceModel> internal constructor(
             }
             is Event.SetValueAndTryPersist -> {
                 require(currentStore.rawEncodedValues.contains(event.typedKey))
-                currentStore.rawEncodedValues.put(event.typedKey, event.rawEncodedValue)
+                currentStore.rawEncodedValues[event.typedKey] = event.rawEncodedValue
                 when (currentStore.persistStrategy) {
                     is PersistStrategy.Disabled -> {}
                     is PersistStrategy.UseWriter -> {
@@ -253,11 +253,11 @@ class DataStore<T : PreferenceModel> internal constructor(
                 }
                 val typedKey = PreferenceModel.TypedKey(type, key)
                 if (rawEncodedValues.contains(typedKey)) {
-                    rawEncodedValues.put(typedKey, rawEncodedValue)
+                    rawEncodedValues[typedKey] = rawEncodedValue
                 }
             }
         } finally {
-            model.declaredPreferenceEntries.forEach { (typedKey, entry) ->
+            model.declaredPreferenceEntries.forEach { [typedKey, entry] ->
                 val value = rawEncodedValues[typedKey]
                 entry.init(value)
             }
@@ -292,7 +292,7 @@ class DataStore<T : PreferenceModel> internal constructor(
 
     private suspend fun persist(writer: DataStoreWriter, rawEncodedValues: RawEncodedValues) {
         val rawDatastoreContent = buildString {
-            for ((typedKey, rawEncodedValue) in rawEncodedValues) {
+            for ([typedKey, rawEncodedValue] in rawEncodedValues) {
                 if (rawEncodedValue == null) {
                     continue
                 }

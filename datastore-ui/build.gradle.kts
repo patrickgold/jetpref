@@ -9,9 +9,19 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xname-based-destructuring=complete",
+        )
+    }
+
     android {
         namespace = "dev.patrickgold.jetpref.datastore.ui"
-        compileSdk = providers.gradleProperty("projectCompileSdk").map { it.toInt() }.get()
+        compileSdk {
+            val major = providers.gradleProperty("projectCompileSdk").map { it.toInt() }.get()
+            val minor = providers.gradleProperty("projectCompileSdkMinor").map { it.toInt() }.get()
+            version = release(major) { minorApiLevel = minor }
+        }
         minSdk = providers.gradleProperty("projectMinSdk").map { it.toInt() }.get()
 
         compilerOptions {

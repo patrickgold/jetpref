@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StringEncoderTest {
-    @Suppress("SpellCheckingInspection")
     private val stringsToTest = listOf(
         "test" to "\"test\"",
         "\r\n" to "\"\\r\\n\"",
@@ -17,14 +16,14 @@ class StringEncoderTest {
 
     @Test
     fun `test string encode`() {
-        stringsToTest.forEach { (original, encoded) ->
+        stringsToTest.forEach { [original, encoded] ->
             assertEquals(encoded, StringEncoder.encode(original))
         }
     }
 
     @Test
     fun `test string decode`() {
-        stringsToTest.forEach { (original, encoded) ->
+        stringsToTest.forEach { [original, encoded] ->
             assertEquals(original, StringEncoder.decode(encoded))
         }
     }

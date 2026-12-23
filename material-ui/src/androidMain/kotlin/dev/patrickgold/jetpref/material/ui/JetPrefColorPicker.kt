@@ -200,7 +200,7 @@ fun JetPrefColorPicker(
                                     isEditorError = true
                                     return@IconButton
                                 }
-                                val (newColor, newRepresentation) = result
+                                val [newColor, newRepresentation] = result
                                 state.setColor(newColor)
                                 onColorChange(newColor)
                                 selectedRepresentation = newRepresentation
@@ -484,7 +484,7 @@ private fun Thumb(
 @Composable
 fun rememberJetPrefColorPickerState(initColor: Color) = remember<JetPrefColorPickerState> {
     if (initColor.isSpecified) {
-        val (h, s, v, a) = initColor.toHsv()
+        val [h, s, v, a] = initColor.toHsv()
         JetPrefColorPickerStateImpl(h, s, v, a)
     } else {
         JetPrefColorPickerStateImpl()
@@ -558,7 +558,7 @@ interface JetPrefColorPickerState {
      * @since 0.1.0
      */
     fun setColor(color: Color) {
-        val (h, s, v, a) = color.toHsv()
+        val [h, s, v, a] = color.toHsv()
         hue = h
         saturation = s
         value = v
